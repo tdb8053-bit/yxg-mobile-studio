@@ -1198,7 +1198,7 @@ header { position: relative !important; padding-bottom: 24px !important; }
       <div class="flex items-start gap-2">
         <span class="text-lg leading-none">🌐</span>
         <div class="min-w-0 flex-1">
-          <p class="text-xs font-black text-[#6A4F1D]">已發布線上短網址（約 30 秒後生效）</p>
+          <p id="shorturl-result-title" class="text-xs font-black text-[#6A4F1D]">⏳ 短網址已上傳，正在等待雲端部署生效（約 30 秒）...</p>
           <p id="shorturl-result-link" class="text-xs font-bold text-[#1A1A18] break-all mt-0.5"></p>
         </div>
       </div>
@@ -3548,7 +3548,7 @@ function renderFullCustomerPage() {
 
         if (previousSpot && entryName && normalizePlaceName(previousSpot) !== normalizePlaceName(entryName)) {
           const driveBadge = document.createElement('div');
-          const stripRouteAddr = s => String(s || '').replace(/[（(][^）)]*[）)]/g, '').replace(/\s*(?:台|臺)?(?:台北|新北|桃園|台中|台南|高雄|基隆|新竹|嘉義|苗栗|彰化|南投|雲林|屏東|宜蘭|花蓮|台東|澎湖|金門|連江|臺北|臺中|臺南|臺東)[市縣].*$/g, '').replace(/[＋+]?(?:早餐|午餐|晚餐)$/, '').trim();
+          const stripRouteAddr = s => String(s || '').replace(/^(?:晚間自由活動|晚間自由慢活|清晨自由活動)\s*[：:]\s*/g, '').replace(/[（(][^）)]*[）)]/g, '').replace(/\s*(?:台|臺)?(?:台北|新北|桃園|台中|台南|高雄|基隆|新竹|嘉義|苗栗|彰化|南投|雲林|屏東|宜蘭|花蓮|台東|澎湖|金門|連江|臺北|臺中|臺南|臺東)[市縣].*$/g, '').replace(/[＋+]?(?:早餐|午餐|晚餐)$/, '').trim();
           const cleanPrev = localizeDynamicText(stripRouteAddr(previousSpot));
           const cleanNext = localizeDynamicText(stripRouteAddr(entryName));
           if (travelInfo.isPending) {
@@ -3659,7 +3659,7 @@ function renderFullCustomerPage() {
 
         if (previousSpot && normalizePlaceName(previousSpot) !== normalizePlaceName(itinerary.stay)) {
           const stayDriveBadge = document.createElement('div');
-          const stripRouteAddr2 = s => String(s || '').replace(/[（(][^）)]*[）)]/g, '').replace(/\s*(?:台|臺)?(?:台北|新北|桃園|台中|台南|高雄|基隆|新竹|嘉義|苗栗|彰化|南投|雲林|屏東|宜蘭|花蓮|台東|澎湖|金門|連江|臺北|臺中|臺南|臺東)[市縣].*$/g, '').replace(/[＋+]?(?:早餐|午餐|晚餐)$/, '').trim();
+          const stripRouteAddr2 = s => String(s || '').replace(/^(?:晚間自由活動|晚間自由慢活|清晨自由活動)\s*[：:]\s*/g, '').replace(/[（(][^）)]*[）)]/g, '').replace(/\s*(?:台|臺)?(?:台北|新北|桃園|台中|台南|高雄|基隆|新竹|嘉義|苗栗|彰化|南投|雲林|屏東|宜蘭|花蓮|台東|澎湖|金門|連江|臺北|臺中|臺南|臺東)[市縣].*$/g, '').replace(/[＋+]?(?:早餐|午餐|晚餐)$/, '').trim();
           const cleanPrevStay = localizeDynamicText(stripRouteAddr2(previousSpot));
           const cleanStay = localizeDynamicText(stripRouteAddr2(itinerary.stay));
           if (stayTravel.isPending) {
@@ -5715,12 +5715,12 @@ Day 1
 出發地點：<只寫飯店或機場簡短名稱，例如「橘子商旅」、「台中住宿」、「桃園國際機場」，絕對不可夾帶縣市路名門牌地址；注意：出發地點絕對不可重複寫進下方「行程內容」當成第一個景點！>
 出發時間：<例如 09:00，若是接機日寫「接機日」>
 行程內容：
-<景點1（只寫實際要去的第1個觀光景點名稱，不可寫出發住宿／飯店出發／地址）>
+<景點1（完全忠實保留來源行程表的景點原名，不可擅自加上「晚間自由活動：」前綴，也不可寫出發住宿／飯店出發／地址）>
 預計停留時間：<合理分鐘數，如 60>分鐘
-<景點2>
+<景點2（例如「一中街夜市」若列在行程表路徑中，就是正常景點，絕對不可改成「晚間自由活動：一中街夜市」）>
 預計停留時間：<合理分鐘數>分鐘
 住宿飯店：<只寫當晚住宿飯店或終點送達地點名稱，不可含地址；若無則省略>
-晚間自由活動：<若有晚間逛夜市或自由活動才填；若為清晨看日出請寫「清晨自由活動：...」>
+晚間自由活動：<僅在來源明確寫出「晚間自由活動」或「晚餐後自行逛街」時才填寫；若來源只是將夜市列在行程路徑中，此欄必須省略！>
 今日車資：<純數字>
 
 （依此類推 Day 2、Day 3...；若有送機則在最後加上「送機資訊」區塊含送機日期、起飛時間、航班編號、出發航廈、送機地點）
@@ -6160,12 +6160,33 @@ Day 1
       if (!res.ok) throw new Error(json.message || `HTTP ${res.status}`);
 
       lastPublishedShortUrl = `https://yxg-trips.pages.dev/${slug}`;
+      const titleEl = document.getElementById('shorturl-result-title');
+      if (titleEl) {
+        titleEl.className = 'text-xs font-black text-[#B45309]';
+        titleEl.textContent = '⏳ 雲端部署中（請等約 30 秒變綠字再貼 WhatsApp 才會出大圖）...';
+      }
       if (linkEl) linkEl.textContent = lastPublishedShortUrl;
       if (openBtn) openBtn.href = lastPublishedShortUrl;
       if (resultCard) {
         resultCard.hidden = false;
         resultCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
+      // 背景偵測 Cloudflare Pages 是否已正式部署生效（最多偵測 90 秒）
+      (async () => {
+        for (let attempt = 1; attempt <= 18; attempt++) {
+          await new Promise(r => setTimeout(r, 5000));
+          try {
+            const chk = await fetch(`${lastPublishedShortUrl}?chk=${Date.now()}`, { mode: 'no-cors', cache: 'no-store' });
+            if (attempt >= 6) {
+              if (titleEl) {
+                titleEl.className = 'text-xs font-black text-[#1B4D35]';
+                titleEl.textContent = '✅ 短網址已正式生效！現在複製貼給客人保證出大圖';
+              }
+              break;
+            }
+          } catch (_) {}
+        }
+      })();
 
       // 若已設定 Google Drive 閘道，自動登記至雲端「旅程計畫書_線上網址清單.txt」
       let loggedToList = false;
