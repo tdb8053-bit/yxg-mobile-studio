@@ -1,0 +1,26 @@
+{
+  "name": "原鄉谷包車旅遊｜手機雲端出單",
+  "short_name": "原鄉谷出單",
+  "description": "原鄉谷包車旅遊專用手機雲端行程生成器，支援 AI 自動填表、動態橫幅打包與 Google Drive 自動備份。",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F7F5F0",
+  "theme_color": "#253E2E",
+  "lang": "zh-TW",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
