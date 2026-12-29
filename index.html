@@ -5948,7 +5948,8 @@ Day 1
     const source = doc.querySelector('#return-visit-card video source');
     if (source) source.setAttribute('src', media.videoDataUrl);
 
-    return '<!DOCTYPE html>\n' + doc.documentElement.outerHTML;
+    return ('<!DOCTYPE html>\n' + doc.documentElement.outerHTML)
+      .replace(/data:image\/svg\+xml;base64,[A-Za-z0-9+/=]{50000,}/g, '/alishan-map.svg');
   }
 
   function buildOnlineSlimCustomerHtml(names) {
@@ -6011,7 +6012,8 @@ Day 1
       doc.head.insertBefore(m, doc.head.firstChild);
     });
 
-    return '<!DOCTYPE html>\n' + doc.documentElement.outerHTML;
+    return ('<!DOCTYPE html>\n' + doc.documentElement.outerHTML)
+      .replace(/data:image\/svg\+xml;base64,[A-Za-z0-9+/=]{50000,}/g, '/alishan-map.svg');
   }
 
   // 一鍵分享（手機原生傳 LINE）或下載離線單檔 HTML（若瀏覽器不支援分享 .html 自動無痛退回下載）
