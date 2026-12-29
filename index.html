@@ -3532,8 +3532,9 @@ function renderFullCustomerPage() {
 
         if (previousSpot && entryName && normalizePlaceName(previousSpot) !== normalizePlaceName(entryName)) {
           const driveBadge = document.createElement('div');
-          const cleanPrev = localizeDynamicText(previousSpot.replace(/[（(][^）)]*[）)]/g, "").replace(/[＋+]?(?:早餐|午餐|晚餐)$/, "").trim());
-          const cleanNext = localizeDynamicText(entryName.replace(/[（(][^）)]*[）)]/g, "").replace(/[＋+]?(?:早餐|午餐|晚餐)$/, "").trim());
+          const stripRouteAddr = s => String(s || '').replace(/[（(][^）)]*[）)]/g, '').replace(/\s*(?:台|臺)?[北中南東高屏桃竹苗彰投雲嘉宜花澎金馬縣市]{1,3}[市縣]?[\u4e00-\u9fa5]{1,4}[區鄉鎮市][\u4e00-\u9fa5\d段巷弄號樓之\-]+.*$/g, '').replace(/[＋+]?(?:早餐|午餐|晚餐)$/, '').trim();
+          const cleanPrev = localizeDynamicText(stripRouteAddr(previousSpot));
+          const cleanNext = localizeDynamicText(stripRouteAddr(entryName));
           if (travelInfo.isPending) {
             driveBadge.className = 'travel-time-badge-pending';
             driveBadge.innerHTML = `<span class="route-left-wrap"><span class="route-icon">⚠️</span><span class="route-endpoints"><span>${cleanPrev}</span><span>➔ ${cleanNext}</span></span></span><span class="route-duration"><span>${localizeDynamicText('車程待確認')}</span></span>`;
@@ -3642,8 +3643,9 @@ function renderFullCustomerPage() {
 
         if (previousSpot && normalizePlaceName(previousSpot) !== normalizePlaceName(itinerary.stay)) {
           const stayDriveBadge = document.createElement('div');
-          const cleanPrevStay = localizeDynamicText(previousSpot.replace(/[（(][^）)]*[）)]/g, "").replace(/[＋+]?(?:早餐|午餐|晚餐)$/, "").trim());
-          const cleanStay = localizeDynamicText(itinerary.stay.replace(/[（(][^）)]*[）)]/g, "").replace(/[＋+]?(?:早餐|午餐|晚餐)$/, "").trim());
+          const stripRouteAddr2 = s => String(s || '').replace(/[（(][^）)]*[）)]/g, '').replace(/\s*(?:台|臺)?[北中南東高屏桃竹苗彰投雲嘉宜花澎金馬縣市]{1,3}[市縣]?[\u4e00-\u9fa5]{1,4}[區鄉鎮市][\u4e00-\u9fa5\d段巷弄號樓之\-]+.*$/g, '').replace(/[＋+]?(?:早餐|午餐|晚餐)$/, '').trim();
+          const cleanPrevStay = localizeDynamicText(stripRouteAddr2(previousSpot));
+          const cleanStay = localizeDynamicText(stripRouteAddr2(itinerary.stay));
           if (stayTravel.isPending) {
             stayDriveBadge.className = 'travel-time-badge-pending';
             stayDriveBadge.innerHTML = `<span class="route-left-wrap"><span class="route-icon">⚠️</span><span class="route-endpoints"><span>${cleanPrevStay}</span><span>➔ ${cleanStay}</span></span></span><span class="route-duration"><span>${localizeDynamicText('車程待確認')}</span></span>`;
@@ -5694,21 +5696,21 @@ window.YxgFlexibleItinerary = (() => {
 接機地點：桃園國際機場
 
 Day 1
-出發地點：<飯店或機場名稱>
+出發地點：<只寫飯店或機場簡短名稱，例如「橘子商旅」、「桃園國際機場」，絕對不可夾帶縣市路名門牌地址>
 出發時間：<例如 09:00，若是接機日寫「接機日」>
 行程內容：
-<景點1>
+<景點1（只寫乾淨景點名稱，不可含地址）>
 預計停留時間：<合理分鐘數，如 60>分鐘
 <景點2>
 預計停留時間：<合理分鐘數>分鐘
-住宿飯店：<當晚住宿飯店，若最後一天送機或無住宿則省略>
+住宿飯店：<只寫當晚住宿飯店或終點送達地點名稱，不可含地址；若無則省略>
 晚間自由活動：<若有晚間逛夜市或自由活動才填；若為清晨看日出請寫「清晨自由活動：...」>
 今日車資：<純數字>
 
 （依此類推 Day 2、Day 3...；若有送機則在最後加上「送機資訊」區塊含送機日期、起飛時間、航班編號、出發航廈、送機地點）
 
-3. places 陣列：為行程中每個景點與飯店提供台灣正確地址（含縣市與鄉鎮區，供天氣預報自動對應）、精練吸引人的 40~65 字繁體中文介紹（description）、實務專員提醒（visitorNotice）與停留分鐘數（stayMinutes）。
-4. routes 陣列：必須完整列出每日「出發地點 → 第1個景點 → 第2個景點 → ... → 住宿飯店（或送機地點）」的每一段開車時間 mins，請依台灣實務包車行車時間取「10 分鐘級距」（例如 10, 20, 30, 50, 70, 80, 110），不可填 0。**極重要：from 與 to 的文字必須與 standardText 裡的出發地點、景點名稱、住宿飯店名稱一字不差完全相同**（不可省略括號或改寫簡稱）。
+3. places 陣列：為行程中每個景點與飯店提供台灣正確地址（含縣市與鄉鎮區，供天氣預報自動對應；地址請只寫在這裡的 address 欄位，不可寫進 standardText 的出發地點或景點名稱中）、精練吸引人的 40~65 字繁體中文介紹（description）、實務專員提醒（visitorNotice）與停留分鐘數（stayMinutes）。
+4. routes 陣列：必須完整列出每日「出發地點 → 第1個景點 → 第2個景點 → ... → 最後終點站（包含住宿飯店、晚餐終點站、車站或送機地點）」的每一段開車時間 mins，請依台灣實務包車行車時間取「10 分鐘級距」（例如 10, 20, 30, 50, 70, 80, 110），不可填 0，且不可漏掉最後一段。**極重要：from 與 to 的文字必須與 standardText 裡的出發地點、景點名稱、住宿飯店名稱一字不差完全相同**（不可省略括號或改寫簡稱）。
 5. caseId：若對話或截圖有出現案件編號（如 F1251、2026-0828-01），請填入；沒有則回傳空字串 ""。
 
 請只回傳合法 JSON 物件，結構如下：
