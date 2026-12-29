@@ -1215,7 +1215,7 @@ header { position: relative !important; padding-bottom: 24px !important; }
 
       <div class="space-y-1">
         <label for="cfg-gemini-model" class="block font-bold text-[#1A1A18]">Gemini 模型名稱</label>
-        <input id="cfg-gemini-model" type="text" class="w-full rounded-xl border border-[#DFCFAE] px-3 py-2 bg-[#FAF8F5]" placeholder="gemini-2.5-flash" value="gemini-2.5-flash">
+        <input id="cfg-gemini-model" type="text" class="w-full rounded-xl border border-[#DFCFAE] px-3 py-2 bg-[#FAF8F5]" placeholder="gemini-3.5-flash-lite" value="gemini-3.5-flash-lite">
       </div>
 
       <div class="space-y-1 border-t border-[#EFE9DD] pt-2.5">
@@ -5391,19 +5391,25 @@ window.YxgFlexibleItinerary = (() => {
   let lastCloudFileUrl = '';
   let lastPublishedShortUrl = '';
 
+  function normalizeGeminiModel(name) {
+    const m = String(name || '').trim();
+    if (!m || m === 'gemini-2.5-flash' || m === 'gemini-2.0-flash') return 'gemini-3.5-flash-lite';
+    return m;
+  }
+
   function readCloudConfig() {
     try {
       const raw = JSON.parse(localStorage.getItem(CFG_KEY) || '{}');
       return {
         geminiKey: String(raw.geminiKey || '').trim(),
-        geminiModel: String(raw.geminiModel || 'gemini-2.5-flash').trim() || 'gemini-2.5-flash',
+        geminiModel: normalizeGeminiModel(raw.geminiModel),
         gasUrl: String(raw.gasUrl || '').trim(),
         gasToken: String(raw.gasToken || '').trim(),
         ghPat: String(raw.ghPat || '').trim(),
         appPin: raw.appPin === undefined ? '8053' : String(raw.appPin || '').trim()
       };
     } catch (_) {
-      return { geminiKey: '', geminiModel: 'gemini-2.5-flash', gasUrl: '', gasToken: '', ghPat: '', appPin: '8053' };
+      return { geminiKey: '', geminiModel: 'gemini-3.5-flash-lite', gasUrl: '', gasToken: '', ghPat: '', appPin: '8053' };
     }
   }
 
@@ -5483,7 +5489,7 @@ window.YxgFlexibleItinerary = (() => {
     const getVal = id => String(document.getElementById(id)?.value || '').trim();
     const cfg = {
       geminiKey: getVal('cfg-gemini-key'),
-      geminiModel: getVal('cfg-gemini-model') || 'gemini-2.5-flash',
+      geminiModel: normalizeGeminiModel(getVal('cfg-gemini-model')),
       gasUrl: getVal('cfg-gas-url'),
       gasToken: getVal('cfg-gas-token'),
       ghPat: getVal('cfg-gh-pat'),
