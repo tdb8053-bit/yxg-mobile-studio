@@ -716,8 +716,9 @@ header { position: relative !important; padding-bottom: 24px !important; }
 @media (max-width: 520px) {
   header {
     position: relative !important;
-    align-items: flex-start !important;
-    padding-bottom: 22px !important;
+    align-items: center !important;
+    padding-top: 2px !important;
+    padding-bottom: 30px !important;
   }
   header > div:first-child {
     width: 100% !important;
@@ -725,12 +726,19 @@ header { position: relative !important; padding-bottom: 24px !important; }
   }
   header > div:last-child {
     position: absolute !important;
-    top: 2px !important;
+    top: auto !important;
+    bottom: 0 !important;
     right: 2px !important;
+    z-index: 15 !important;
   }
   header .switch-btn {
     padding: 2px 7px !important;
     font-size: 10px !important;
+  }
+  #txt-header-brand {
+    font-size: clamp(8px, 2.3vw, 9.5px) !important;
+    letter-spacing: 0.14em !important;
+    white-space: nowrap !important;
   }
   #txt-header-title {
     font-size: clamp(11px, 3.2vw, 13px) !important;
@@ -739,6 +747,9 @@ header { position: relative !important; padding-bottom: 24px !important; }
   }
   #txt-header-title .header-brand-sub {
     font-size: clamp(11px, 3.2vw, 13px) !important;
+    bottom: 3px !important;
+    text-align: left !important;
+    padding-left: 54px !important;
   }
   #txt-chauffeur-title {
     font-size: clamp(12px, 3.6vw, 14px) !important;
@@ -1005,8 +1016,7 @@ header { position: relative !important; padding-bottom: 24px !important; }
 
 <!-- 1. 內部行程生成器控制面板 -->
 <section id="generator-panel" class="generator-panel space-y-3.5 font-sans-ui">
-  <!-- 隱藏相容欄位（供底層行程解析引擎運作，介面保持最精簡） -->
-  <textarea id="smart-source-input" style="display:none !important;" aria-hidden="true"></textarea>
+  <!-- 隱藏相容欄位（供底層行車時間解析運作） -->
   <textarea id="drive-time-input" style="display:none !important;" aria-hidden="true"></textarea>
 
   <!-- 頂部工具列 -->
@@ -1047,6 +1057,19 @@ header { position: relative !important; padding-bottom: 24px !important; }
 
     <button id="btn-mobile-ai-parse" type="button" onclick="runMobileAiParse()" class="w-full bg-[#8C6D37] hover:bg-[#73582A] text-white rounded-xl py-3 px-4 text-sm font-black shadow-md cursor-pointer transition">✨ AI 一鍵解析並自動填表</button>
     <p id="mobile-ai-status-msg" class="text-[11px] font-bold text-[#6A4F1D] hidden leading-relaxed"></p>
+
+    <!-- 📝 AI 解析文字校對區（解完自動展開，若有錯字可直接手改後按一鍵重整） -->
+    <details id="ai-parsed-review-box" class="rounded-xl border border-[#DFCFAE] bg-white p-2.5 space-y-2">
+      <summary class="cursor-pointer text-xs font-bold text-[#6A4F1D] flex items-center justify-between">
+        <span>📝 AI 解析文字校對區（有錯字可直接改）</span>
+        <span class="text-[10px] font-normal text-[#8A8478]">點此展開／收合</span>
+      </summary>
+      <div class="mt-2 space-y-2">
+        <p class="text-[11px] text-[#5A5954] leading-relaxed">如果內容正確不用動，直接往下滑出單即可；若有認錯字（例如客人姓名或景點），直接修改下方文字再按「套用修改」。</p>
+        <textarea id="smart-source-input" rows="8" class="w-full rounded-xl border border-[#DFCFAE] bg-[#FAF8F5] p-2.5 text-sm text-[#1A1A18] leading-relaxed focus:border-[#8C6D37] focus:outline-none" placeholder="AI 解析後的標準行程文字會顯示在這裡，可直接修改錯字..."></textarea>
+        <button type="button" onclick="applyManualSourceEdits()" class="w-full bg-[#1A1A18] hover:bg-[#2C2B27] text-[#FAF5ED] rounded-xl py-2.5 px-3 text-xs font-bold shadow-xs cursor-pointer">🔄 套用修改並重新渲染</button>
+      </div>
+    </details>
   </div>
 
   <!-- 【步驟 2】案件編號、微調與雲端司機派遣 -->
@@ -2091,13 +2114,6 @@ function formatDateWithWeekday(startDateStr, dayOffset = 0) {
 
 function detectReservationRequests(text) {
   const reqs = [];
-  if (/兒童[安全]*座椅|安全座椅|嬰兒座椅/i.test(text)) {
-    if (text.includes('2') || text.includes('兩') || text.includes('二')) {
-      reqs.push('請準備 2 個兒童安全座椅');
-    } else {
-      reqs.push('請準備一個兒童座椅');
-    }
-  }
   if (/輪椅|無障礙/i.test(text)) reqs.push('輪椅／無障礙協助服務');
   if (/素食/i.test(text)) reqs.push('素食飲食需求');
   if (/大型行李|大件行李/i.test(text)) reqs.push('有大型行李載運需求');
@@ -5696,10 +5712,10 @@ window.YxgFlexibleItinerary = (() => {
 接機地點：桃園國際機場
 
 Day 1
-出發地點：<只寫飯店或機場簡短名稱，例如「橘子商旅」、「桃園國際機場」，絕對不可夾帶縣市路名門牌地址>
+出發地點：<只寫飯店或機場簡短名稱，例如「橘子商旅」、「台中住宿」、「桃園國際機場」，絕對不可夾帶縣市路名門牌地址；注意：出發地點絕對不可重複寫進下方「行程內容」當成第一個景點！>
 出發時間：<例如 09:00，若是接機日寫「接機日」>
 行程內容：
-<景點1（只寫乾淨景點名稱，不可含地址）>
+<景點1（只寫實際要去的第1個觀光景點名稱，不可寫出發住宿／飯店出發／地址）>
 預計停留時間：<合理分鐘數，如 60>分鐘
 <景點2>
 預計停留時間：<合理分鐘數>分鐘
@@ -5773,8 +5789,30 @@ Day 1
 
       const hiddenSource = document.getElementById('smart-source-input');
       if (hiddenSource) hiddenSource.value = parsed.standardText;
+      const reviewBox = document.getElementById('ai-parsed-review-box');
+      if (reviewBox) reviewBox.open = true;
+
       if (typeof processSmartSourceText === 'function') {
         processSmartSourceText(parsed.standardText);
+      }
+
+      // 防呆：移除每日第 1 站重複的「出發住宿／XX住宿／飯店出發」多餘假景點卡片
+      if (templateData && templateData.dailyItinerary) {
+        let prunedAny = false;
+        Object.values(templateData.dailyItinerary).forEach(day => {
+          if (!day || !Array.isArray(day.entries) || day.entries.length < 2) return;
+          const first = String(day.entries[0] || '').trim();
+          const orig = String(day.origin || '').trim();
+          const isDupOrigin = orig && (first === orig || first.includes(orig) || orig.includes(first));
+          const isGenericStayFirst = /^(?:[台臺北中南東高屏桃竹苗彰投雲嘉宜花]?[\u4e00-\u9fa5]{0,3}(?:住宿|飯店|酒店|民宿)|出發飯店|飯店出發|民宿出發|住宿出發)$/.test(first);
+          if (isDupOrigin || isGenericStayFirst) {
+            day.entries.shift();
+            prunedAny = true;
+          }
+        });
+        if (prunedAny && typeof renderFullCustomerPage === 'function') {
+          renderFullCustomerPage();
+        }
       }
 
       // 智慧比對補齊：若 AI 回傳的 routes 地名與 standardText 略有括號或字元差異，自動模糊對應補上車程
@@ -5822,6 +5860,17 @@ Day 1
         btn.textContent = '✨ AI 一鍵解析並自動填表';
       }
     }
+  };
+
+  window.applyManualSourceEdits = function() {
+    const srcEl = document.getElementById('smart-source-input');
+    const txt = String(srcEl?.value || '').trim();
+    if (!txt) { showToast('校對區目前沒有行程文字', true); return; }
+    if (typeof processSmartSourceText === 'function') {
+      processSmartSourceText(txt);
+    }
+    if (typeof updateOutputPreview === 'function') updateOutputPreview();
+    showToast('✅ 已套用您的文字修改並重新渲染！');
   };
 
   // 雲端司機名冊同步
@@ -5988,7 +6037,7 @@ Day 1
       }
       return s || '專屬行程';
     };
-    const ogDesc = `原鄉谷・${fmtDateRange()}`;
+    const ogDesc = `旅程計畫書・${fmtDateRange()}`;
     const ogImage = 'https://yxg-trips.pages.dev/og-cover.jpg?v=4';
 
     const metas = [
