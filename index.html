@@ -1072,8 +1072,8 @@ header { position: relative !important; padding-bottom: 24px !important; }
         <span>🚕 司機派遣調度（雲端名冊同步）</span>
       </summary>
       <div class="mt-2.5 space-y-2.5 bg-[#FAF8F5] p-2.5 rounded-xl border border-[#EFE9DD] text-xs">
-        <div class="flex items-center gap-2">
-          <select id="dispatch-driver-select" onchange="handleDriverSelectChange(this.value)" class="flex-1 rounded-lg border border-[#E7DFD0] px-2.5 py-2 font-bold text-[#1A1A18] bg-white">
+        <div class="flex items-center gap-2 min-w-0">
+          <select id="dispatch-driver-select" onchange="handleDriverSelectChange(this.value)" class="flex-1 min-w-0 w-full rounded-lg border border-[#E7DFD0] px-2 py-2 font-bold text-[#1A1A18] bg-white truncate">
             <option value="none">尚未指派（出發前通知）</option>
             <option value="custom">✏️ 手動輸入／新增司機</option>
           </select>
