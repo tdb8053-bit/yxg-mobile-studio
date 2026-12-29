@@ -3532,7 +3532,7 @@ function renderFullCustomerPage() {
 
         if (previousSpot && entryName && normalizePlaceName(previousSpot) !== normalizePlaceName(entryName)) {
           const driveBadge = document.createElement('div');
-          const stripRouteAddr = s => String(s || '').replace(/[（(][^）)]*[）)]/g, '').replace(/\s*(?:台|臺)?[北中南東高屏桃竹苗彰投雲嘉宜花澎金馬縣市]{1,3}[市縣]?[\u4e00-\u9fa5]{1,4}[區鄉鎮市][\u4e00-\u9fa5\d段巷弄號樓之\-]+.*$/g, '').replace(/[＋+]?(?:早餐|午餐|晚餐)$/, '').trim();
+          const stripRouteAddr = s => String(s || '').replace(/[（(][^）)]*[）)]/g, '').replace(/\s*(?:台|臺)?(?:台北|新北|桃園|台中|台南|高雄|基隆|新竹|嘉義|苗栗|彰化|南投|雲林|屏東|宜蘭|花蓮|台東|澎湖|金門|連江|臺北|臺中|臺南|臺東)[市縣].*$/g, '').replace(/[＋+]?(?:早餐|午餐|晚餐)$/, '').trim();
           const cleanPrev = localizeDynamicText(stripRouteAddr(previousSpot));
           const cleanNext = localizeDynamicText(stripRouteAddr(entryName));
           if (travelInfo.isPending) {
@@ -3643,7 +3643,7 @@ function renderFullCustomerPage() {
 
         if (previousSpot && normalizePlaceName(previousSpot) !== normalizePlaceName(itinerary.stay)) {
           const stayDriveBadge = document.createElement('div');
-          const stripRouteAddr2 = s => String(s || '').replace(/[（(][^）)]*[）)]/g, '').replace(/\s*(?:台|臺)?[北中南東高屏桃竹苗彰投雲嘉宜花澎金馬縣市]{1,3}[市縣]?[\u4e00-\u9fa5]{1,4}[區鄉鎮市][\u4e00-\u9fa5\d段巷弄號樓之\-]+.*$/g, '').replace(/[＋+]?(?:早餐|午餐|晚餐)$/, '').trim();
+          const stripRouteAddr2 = s => String(s || '').replace(/[（(][^）)]*[）)]/g, '').replace(/\s*(?:台|臺)?(?:台北|新北|桃園|台中|台南|高雄|基隆|新竹|嘉義|苗栗|彰化|南投|雲林|屏東|宜蘭|花蓮|台東|澎湖|金門|連江|臺北|臺中|臺南|臺東)[市縣].*$/g, '').replace(/[＋+]?(?:早餐|午餐|晚餐)$/, '').trim();
           const cleanPrevStay = localizeDynamicText(stripRouteAddr2(previousSpot));
           const cleanStay = localizeDynamicText(stripRouteAddr2(itinerary.stay));
           if (stayTravel.isPending) {
@@ -5119,12 +5119,12 @@ window.YxgSchedule = (() => {
     base.setUTCDate(base.getUTCDate() + Number(dayOffset));
     const saturday = base.getUTCDay() === 6;
     const afternoon = slot === 'afternoon';
-    const startMinutes = afternoon ? (saturday ? 14 * 60 + 30 : 14 * 60) : (saturday ? 11 * 60 + 30 : 11 * 60);
+    const startMinutes = afternoon ? (saturday ? 14 * 60 + 30 : 14 * 60) : (11 * 60 + 30);
     return {
       period: afternoon ? '下午場' : '上午場',
       start: clockText(startMinutes),
-      end: clockText(startMinutes + 40),
-      enterBy: clockText(startMinutes - 30)
+      end: clockText(startMinutes + 30),
+      enterBy: clockText(startMinutes - 20)
     };
   };
   const routeItems = dailyItinerary => {
@@ -5140,7 +5140,7 @@ window.YxgSchedule = (() => {
     const showStart = schedule ? Number(schedule.start.slice(0, 2)) * 60 + Number(schedule.start.slice(3, 5)) : 0;
     const meeting = schedule ? `<div class="time-schedule-bar"><span>表演起算約 120 分鐘</span><span class="text-rose-700 font-bold">⏰ 集合時間：${clockText(showStart + 120)}</span></div>` : '';
     const alerts = schedule
-      ? `<p class="yuyupas-alert">茅達諾劇團｜${schedule.period} ${schedule.start}–${schedule.end}</p><p class="yuyupas-alert">請於 ${schedule.enterBy} 前進入園區，預留前往劇場及就座時間。</p>`
+      ? `<p class="yuyupas-alert">茅達諾劇團｜${schedule.period} ${schedule.start}表演時間約30分</p><p class="yuyupas-alert">請於 ${schedule.enterBy} 前進入園區，預留前往劇場及就座時間。</p>`
       : '<p class="yuyupas-alert">表演場次待確認：請先核對包車日期。</p>';
     return `<section class="yuyupas-card" data-yuyupas-card="${Number(dayNumber)}"><h4>優遊吧斯・阿里山鄒族文化部落</h4><p>走進阿里山樂野部落，在山林間認識鄒族文化。旅客可於茅達諾劇場欣賞文化展演，並走訪文史館與傳統家屋，感受部落的故事與生活。</p>${selector}${alerts}${meeting}<p>演出地點：園區茅達諾劇場｜嘉義縣阿里山鄉樂野村4鄰127-2號｜05-2562788</p><p>場次可能因天候或園區營運調整，出發前請向園區確認。</p></section>`;
   };
