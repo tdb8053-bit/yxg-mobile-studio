@@ -1,4 +1,4 @@
-const CACHE_NAME = 'yxg-mobile-studio-v3';
+const CACHE_NAME = 'yxg-mobile-studio-v4';
 const CORE_ASSETS = [
   './',
   './index.html',
