@@ -6113,7 +6113,31 @@ Day 1
         resultCard.hidden = false;
         resultCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
-      showToast(`🌐 短網址已發布：${slug}`);
+
+      // 若已設定 Google Drive 閘道，自動登記至雲端「旅程計畫書_線上網址清單.txt」
+      let loggedToList = false;
+      if (cfg.gasUrl && cfg.gasToken) {
+        try {
+          const guestName = String(templateData.customerName || '貴賓').trim();
+          const daysCount = Math.max(1, Number(templateData.tripDays) || Object.keys(templateData.dailyItinerary || {}).length || 1);
+          const zhNum = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];
+          const daysLabelZh = zhNum[daysCount] || String(daysCount);
+          const sDate = String(templateData.startDate || '').trim().replace(/-/g, '/');
+          const eDate = String(templateData.endDate || '').trim().replace(/-/g, '/');
+          const eShort = eDate.replace(/^\d{4}\//, '');
+          const dateRange = (sDate && eShort && sDate !== eDate) ? `${sDate}–${eShort}` : (sDate || '');
+          await callGasApi({
+            action: 'appendUrlList',
+            caseId: names.caseId,
+            customerName: guestName,
+            daysLabelZh,
+            dateRange,
+            url: lastPublishedShortUrl
+          });
+          loggedToList = true;
+        } catch (_) { loggedToList = false; }
+      }
+      showToast(loggedToList ? `🌐 短網址已發布並自動登記至雲端網址清單！` : `🌐 短網址已發布：${slug}`);
     } catch (err) {
       if (linkEl) linkEl.textContent = `❌ 發布失敗：${err?.message || '網路或權杖異常'}（請確認設定第 4 格已貼入完整 github_pat_...）`;
       if (resultCard) {
