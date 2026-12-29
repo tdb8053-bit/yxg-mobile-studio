@@ -647,14 +647,16 @@ header { position: relative !important; padding-bottom: 24px !important; }
 #txt-chauffeur-title { white-space: nowrap !important; }
 #txt-chauffeur-status { white-space: nowrap !important; flex-shrink: 0 !important; }
 #val-driver-vehicle span { white-space: nowrap !important; }
-.travel-time-badge {
+.travel-time-badge,
+.travel-time-badge-pending {
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
   text-align: left !important;
   gap: 10px !important;
 }
-.travel-time-badge .route-left-wrap {
+.travel-time-badge .route-left-wrap,
+.travel-time-badge-pending .route-left-wrap {
   flex: 1 1 auto !important;
   min-width: 0 !important;
   display: flex !important;
@@ -662,11 +664,13 @@ header { position: relative !important; padding-bottom: 24px !important; }
   gap: 5px !important;
   text-align: left !important;
 }
-.travel-time-badge .route-icon {
+.travel-time-badge .route-icon,
+.travel-time-badge-pending .route-icon {
   flex-shrink: 0 !important;
   line-height: 1.35 !important;
 }
-.travel-time-badge .route-endpoints {
+.travel-time-badge .route-endpoints,
+.travel-time-badge-pending .route-endpoints {
   flex: 1 1 auto !important;
   min-width: 0 !important;
   display: flex !important;
@@ -675,10 +679,13 @@ header { position: relative !important; padding-bottom: 24px !important; }
   text-align: left !important;
   line-height: 1.35 !important;
 }
-.travel-time-badge .route-endpoints > span {
-  white-space: nowrap !important;
+.travel-time-badge .route-endpoints > span,
+.travel-time-badge-pending .route-endpoints > span {
+  white-space: normal !important;
+  word-break: break-word !important;
 }
-.travel-time-badge .route-duration {
+.travel-time-badge .route-duration,
+.travel-time-badge-pending .route-duration {
   display: flex !important;
   flex-direction: column !important;
   align-items: flex-start !important;
@@ -3525,12 +3532,14 @@ function renderFullCustomerPage() {
 
         if (previousSpot && entryName && normalizePlaceName(previousSpot) !== normalizePlaceName(entryName)) {
           const driveBadge = document.createElement('div');
+          const cleanPrev = localizeDynamicText(previousSpot.replace(/[（(][^）)]*[）)]/g, "").replace(/[＋+]?(?:早餐|午餐|晚餐)$/, "").trim());
+          const cleanNext = localizeDynamicText(entryName.replace(/[（(][^）)]*[）)]/g, "").replace(/[＋+]?(?:早餐|午餐|晚餐)$/, "").trim());
           if (travelInfo.isPending) {
             driveBadge.className = 'travel-time-badge-pending';
-            driveBadge.innerHTML = `<span>⚠️ ${localizeDynamicText(previousSpot)} ➔ ${localizeDynamicText(entryName)}</span><span>｜${localizeDynamicText('車程待確認')}</span>`;
+            driveBadge.innerHTML = `<span class="route-left-wrap"><span class="route-icon">⚠️</span><span class="route-endpoints"><span>${cleanPrev}</span><span>➔ ${cleanNext}</span></span></span><span class="route-duration"><span>${localizeDynamicText('車程待確認')}</span></span>`;
           } else {
             driveBadge.className = 'travel-time-badge';
-            driveBadge.innerHTML = `<span class="route-left-wrap"><span class="route-icon">🚘</span><span class="route-endpoints"><span>${localizeDynamicText(previousSpot.replace(/[（(][^）)]*[）)]/g, "").replace(/[＋+]?(?:早餐|午餐|晚餐)$/, "").trim())} ➔</span><span>${localizeDynamicText(entryName.replace(/[（(][^）)]*[）)]/g, "").replace(/[＋+]?(?:早餐|午餐|晚餐)$/, "").trim())}</span></span></span>${(() => { const _t = localizeDynamicText(travelInfo.label); const _m = _t.match(/^(車程約|车程约|Drive\s*~?)\s*(.+)$/); return _m ? `<span class="route-duration"><span>${_m[1]}</span><span>${_m[2]}</span></span>` : `<span class="route-duration"><span>${_t}</span></span>`; })()}`;
+            driveBadge.innerHTML = `<span class="route-left-wrap"><span class="route-icon">🚘</span><span class="route-endpoints"><span>${cleanPrev}</span><span>➔ ${cleanNext}</span></span></span>${(() => { const _t = localizeDynamicText(travelInfo.label); const _m = _t.match(/^(車程約|车程约|Drive\s*~?)\s*(.+)$/); return _m ? `<span class="route-duration"><span>${_m[1]}</span><span>${_m[2]}</span></span>` : `<span class="route-duration"><span>${_t}</span></span>`; })()}`;
           }
           timeline.appendChild(driveBadge);
 
@@ -3633,12 +3642,14 @@ function renderFullCustomerPage() {
 
         if (previousSpot && normalizePlaceName(previousSpot) !== normalizePlaceName(itinerary.stay)) {
           const stayDriveBadge = document.createElement('div');
+          const cleanPrevStay = localizeDynamicText(previousSpot.replace(/[（(][^）)]*[）)]/g, "").replace(/[＋+]?(?:早餐|午餐|晚餐)$/, "").trim());
+          const cleanStay = localizeDynamicText(itinerary.stay.replace(/[（(][^）)]*[）)]/g, "").replace(/[＋+]?(?:早餐|午餐|晚餐)$/, "").trim());
           if (stayTravel.isPending) {
             stayDriveBadge.className = 'travel-time-badge-pending';
-            stayDriveBadge.innerHTML = `<span>⚠️ ${localizeDynamicText(previousSpot)} ➔ ${localizeDynamicText(itinerary.stay)}</span><span>｜${localizeDynamicText('車程待確認')}</span>`;
+            stayDriveBadge.innerHTML = `<span class="route-left-wrap"><span class="route-icon">⚠️</span><span class="route-endpoints"><span>${cleanPrevStay}</span><span>➔ ${cleanStay}</span></span></span><span class="route-duration"><span>${localizeDynamicText('車程待確認')}</span></span>`;
           } else {
             stayDriveBadge.className = 'travel-time-badge';
-            stayDriveBadge.innerHTML = `<span class="route-left-wrap"><span class="route-icon">🚘</span><span class="route-endpoints"><span>${localizeDynamicText(previousSpot.replace(/[（(][^）)]*[）)]/g, "").replace(/[＋+]?(?:早餐|午餐|晚餐)$/, "").trim())} ➔</span><span>${localizeDynamicText(itinerary.stay.replace(/[（(][^）)]*[）)]/g, "").replace(/[＋+]?(?:早餐|午餐|晚餐)$/, "").trim())}</span></span></span>${(() => { const _t = localizeDynamicText(stayTravel.label); const _m = _t.match(/^(車程約|车程约|Drive\s*~?)\s*(.+)$/); return _m ? `<span class="route-duration"><span>${_m[1]}</span><span>${_m[2]}</span></span>` : `<span class="route-duration"><span>${_t}</span></span>`; })()}`;
+            stayDriveBadge.innerHTML = `<span class="route-left-wrap"><span class="route-icon">🚘</span><span class="route-endpoints"><span>${cleanPrevStay}</span><span>➔ ${cleanStay}</span></span></span>${(() => { const _t = localizeDynamicText(stayTravel.label); const _m = _t.match(/^(車程約|车程约|Drive\s*~?)\s*(.+)$/); return _m ? `<span class="route-duration"><span>${_m[1]}</span><span>${_m[2]}</span></span>` : `<span class="route-duration"><span>${_t}</span></span>`; })()}`;
           }
           timeline.appendChild(stayDriveBadge);
         }
@@ -6032,6 +6043,16 @@ Day 1
     }
   };
 
+  function utf8ToBase64(str) {
+    const bytes = new TextEncoder().encode(str);
+    let binary = '';
+    const chunk = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunk) {
+      binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(binary);
+  }
+
   // 一鍵發布線上短網址至 GitHub 私人庫 (tdb8053-bit/trips-private -> https://yxg-trips.pages.dev/)
   window.publishShortUrlToGithub = async function() {
     let names;
@@ -6039,7 +6060,8 @@ Day 1
     catch (err) { showToast(`無法發布：${err.message}`, true); document.getElementById('case-id')?.focus(); return; }
 
     const cfg = readCloudConfig();
-    if (!cfg.ghPat) {
+    const cleanPat = String(cfg.ghPat || '').replace(/\s+/g, '').trim();
+    if (!cleanPat) {
       showToast('請先在「⚙️ 設定」填入第 4 項 GitHub 私人庫權杖', true);
       openMobileSettingsModal();
       return;
@@ -6047,6 +6069,8 @@ Day 1
 
     const btn = document.getElementById('btn-publish-shorturl');
     const resultCard = document.getElementById('shorturl-publish-result');
+    const linkEl = document.getElementById('shorturl-result-link');
+    const openBtn = document.getElementById('shorturl-result-open-btn');
     if (resultCard) resultCard.hidden = true;
     if (btn) { btn.disabled = true; btn.innerHTML = '<span class="yxg-spinner"></span>發布短網址中...'; }
 
@@ -6060,31 +6084,39 @@ Day 1
       const ghPath = `${slug}.html`;
       const apiUrl = `https://api.github.com/repos/tdb8053-bit/trips-private/contents/${ghPath}`;
 
-      const b64 = btoa(unescape(encodeURIComponent(slimHtml)));
+      const b64 = utf8ToBase64(slimHtml);
       const res = await fetch(apiUrl, {
         method: 'PUT',
         headers: {
-          'Authorization': `Bearer ${cfg.ghPat}`,
+          'Authorization': `Bearer ${cleanPat}`,
           'Accept': 'application/vnd.github+json',
+          'X-GitHub-Api-Version': '2022-11-28',
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
           message: `Publish mobile trip ${slug}`,
-          content: b64
+          content: b64,
+          branch: 'main'
         })
       });
-      const json = await res.json();
+      const json = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(json.message || `HTTP ${res.status}`);
 
       lastPublishedShortUrl = `https://yxg-trips.pages.dev/${slug}`;
-      const linkEl = document.getElementById('shorturl-result-link');
-      const openBtn = document.getElementById('shorturl-result-open-btn');
       if (linkEl) linkEl.textContent = lastPublishedShortUrl;
       if (openBtn) openBtn.href = lastPublishedShortUrl;
-      if (resultCard) resultCard.hidden = false;
+      if (resultCard) {
+        resultCard.hidden = false;
+        resultCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
       showToast(`🌐 短網址已發布：${slug}`);
     } catch (err) {
-      showToast(`短網址發布失敗：${err.message}`, true);
+      if (linkEl) linkEl.textContent = `❌ 發布失敗：${err?.message || '網路或權杖異常'}（請確認設定第 4 格已貼入完整 github_pat_...）`;
+      if (resultCard) {
+        resultCard.hidden = false;
+        resultCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      showToast(`短網址發布失敗：${err?.message || '未知錯誤'}`, true);
     } finally {
       if (btn) { btn.disabled = false; btn.textContent = '🌐 發布線上短網址'; }
     }
