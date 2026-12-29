@@ -5788,7 +5788,10 @@ Day 1
         const segs = buildRouteSegments();
         const matchedExtras = [];
         segs.filter(s => !s.complete).forEach(seg => {
-          const hit = parsed.routes.find(r => isLooseMatch(r.from, seg.from) && isLooseMatch(r.to, seg.to));
+          let hit = parsed.routes.find(r => isLooseMatch(r.from, seg.from) && isLooseMatch(r.to, seg.to));
+          if (!hit) {
+            hit = parsed.routes.find(r => isLooseMatch(r.to, seg.to));
+          }
           if (hit) {
             const m = Math.max(10, Math.round((Number(hit.mins) || 30) / 10) * 10);
             matchedExtras.push({ from: seg.from, to: seg.to, mins: m, label: `車程約 ${m} 分鐘`, isEstimated: true });
