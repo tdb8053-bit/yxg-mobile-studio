@@ -5948,8 +5948,7 @@ Day 1
     const source = doc.querySelector('#return-visit-card video source');
     if (source) source.setAttribute('src', media.videoDataUrl);
 
-    return ('<!DOCTYPE html>\n' + doc.documentElement.outerHTML)
-      .replace(/data:image\/svg\+xml;base64,[A-Za-z0-9+/=]{50000,}/g, '/alishan-map.svg');
+    return '<!DOCTYPE html>\n' + doc.documentElement.outerHTML;
   }
 
   function buildOnlineSlimCustomerHtml(names) {
