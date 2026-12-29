@@ -5697,7 +5697,7 @@ Day 1
 （依此類推 Day 2、Day 3...；若有送機則在最後加上「送機資訊」區塊含送機日期、起飛時間、航班編號、出發航廈、送機地點）
 
 3. places 陣列：為行程中每個景點與飯店提供台灣正確地址（含縣市與鄉鎮區，供天氣預報自動對應）、精練吸引人的 40~65 字繁體中文介紹（description）、實務專員提醒（visitorNotice）與停留分鐘數（stayMinutes）。
-4. routes 陣列：列出每日從出發地點 → 各景點 → 住宿飯店（或送機地點）的每段開車時間 mins，請依台灣實務包車行車時間取「10 分鐘級距」（例如 10, 20, 30, 50, 70, 80, 110），不可填 0。
+4. routes 陣列：必須完整列出每日「出發地點 → 第1個景點 → 第2個景點 → ... → 住宿飯店（或送機地點）」的每一段開車時間 mins，請依台灣實務包車行車時間取「10 分鐘級距」（例如 10, 20, 30, 50, 70, 80, 110），不可填 0。**極重要：from 與 to 的文字必須與 standardText 裡的出發地點、景點名稱、住宿飯店名稱一字不差完全相同**（不可省略括號或改寫簡稱）。
 5. caseId：若對話或截圖有出現案件編號（如 F1251、2026-0828-01），請填入；沒有則回傳空字串 ""。
 
 請只回傳合法 JSON 物件，結構如下：
@@ -5762,6 +5762,30 @@ Day 1
       if (hiddenSource) hiddenSource.value = parsed.standardText;
       if (typeof processSmartSourceText === 'function') {
         processSmartSourceText(parsed.standardText);
+      }
+
+      // 智慧比對補齊：若 AI 回傳的 routes 地名與 standardText 略有括號或字元差異，自動模糊對應補上車程
+      if (Array.isArray(parsed.routes) && parsed.routes.length && typeof buildRouteSegments === 'function' && typeof applyCaseRoutes === 'function') {
+        const cleanKey = s => String(s || '').replace(/[（(][^）)]*[）)]/g, '').replace(/[\s・·\-—–:：,，、]/g, '').toLowerCase();
+        const isLooseMatch = (a, b) => {
+          const ka = cleanKey(a), kb = cleanKey(b);
+          if (!ka || !kb) return false;
+          return ka === kb || ka.includes(kb) || kb.includes(ka);
+        };
+        const segs = buildRouteSegments();
+        const matchedExtras = [];
+        segs.filter(s => !s.complete).forEach(seg => {
+          const hit = parsed.routes.find(r => isLooseMatch(r.from, seg.from) && isLooseMatch(r.to, seg.to));
+          if (hit) {
+            const m = Math.max(10, Math.round((Number(hit.mins) || 30) / 10) * 10);
+            matchedExtras.push({ from: seg.from, to: seg.to, mins: m, label: `車程約 ${m} 分鐘`, isEstimated: true });
+          }
+        });
+        if (matchedExtras.length) {
+          applyCaseRoutes(matchedExtras);
+          if (typeof renderFullCustomerPage === 'function') renderFullCustomerPage();
+          if (typeof renderRouteQueue === 'function') renderRouteQueue();
+        }
       }
       if (typeof updateOutputPreview === 'function') updateOutputPreview();
 
@@ -5972,7 +5996,7 @@ Day 1
     return '<!DOCTYPE html>\n' + doc.documentElement.outerHTML;
   }
 
-  // 一鍵分享（手機原生傳 LINE）或下載離線單檔 HTML
+  // 一鍵分享（手機原生傳 LINE）或下載離線單檔 HTML（若瀏覽器不支援分享 .html 自動無痛退回下載）
   window.shareOrDownloadOfflineHtml = async function() {
     let names;
     try { names = getOutputNames(); }
@@ -5984,16 +6008,25 @@ Day 1
       templateData.orderNumber = names.caseId;
       renderFullCustomerPage();
       const standaloneHtml = await buildPureCustomerHtml();
-      const file = new File([standaloneHtml], names.customerHtml, { type: 'text/html;charset=utf-8' });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file], title: names.pageTitle });
-        showToast(`📤 已開啟分享選單：${names.customerHtml}`);
-      } else {
+      let shared = false;
+      try {
+        const file = new File([standaloneHtml], names.customerHtml, { type: 'text/html;charset=utf-8' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: names.pageTitle });
+          shared = true;
+          showToast(`📤 已開啟分享選單：${names.customerHtml}`);
+        }
+      } catch (shareErr) {
+        if (shareErr && shareErr.name === 'AbortError') return;
+        // Android Chrome 不支援分享 .html 或非同步逾時時，自動改為直接下載
+        shared = false;
+      }
+      if (!shared) {
         triggerBlobDownload(standaloneHtml, names.customerHtml, 'text/html;charset=utf-8');
         showToast(`📥 已下載離線計畫書：${names.customerHtml}`);
       }
     } catch (err) {
-      if (err && err.name !== 'AbortError') showToast(`匯出失敗：${err.message}`, true);
+      showToast(`匯出失敗：${err?.message || '請稍後再試'}`, true);
     } finally {
       if (btn) { btn.disabled = false; btn.textContent = '📤 分享／下載離線單檔'; }
     }
@@ -6155,6 +6188,7 @@ Day 1
   window.addEventListener('load', () => {
     initAppLockScreen();
     refreshCloudStatusIndicators();
+    loadEmbeddedBannerMedia().catch(() => {});
     const cfg = readCloudConfig();
     if (cfg.gasUrl && cfg.gasToken) {
       syncDriversFromCloud(false);
